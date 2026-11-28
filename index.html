@@ -25,26 +25,29 @@
     <div class="hero-content">
       <article class="current-weather">
         <p class="today-badge">Today</p>
-        <h2 class="city">Marrakech</h2>
-        <p class="temperature">24°C</p>
-        <p class="condition"><span aria-label="Sunny">☀️</span> Sunny</p>
+        <h2 class="city" id="current-city"></h2>
+        <p class="temperature" id="current-temp"></p>
+        <p class="condition">
+          <span id="current-emoji" role="img" aria-label=""></span>
+          <span id="current-condition"></span>
+        </p>
         <dl class="stats">
           <div class="stat">
             <dt>Wind</dt>
-            <dd>12 km/h</dd>
+            <dd id="current-wind"></dd>
           </div>
           <div class="stat">
             <dt>Humidity</dt>
-            <dd>35%</dd>
+            <dd id="current-humidity"></dd>
           </div>
         </dl>
       </article>
       <aside class="range-card" aria-label="Today's temperature range">
         <p class="range-label">High</p>
-        <p class="range-value">27°C</p>
+        <p class="range-value" id="current-high">27°C</p>
         <div class="range-bar" aria-hidden="true"></div>
         <p class="range-label">Low</p>
-        <p class="range-value">14°C</p>
+        <p class="range-value" id="current-low">14°C</p>
       </aside>
     </div>
   </header>
