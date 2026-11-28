@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="style.css" />
-  <title>Document</title>
+  <title>WeatherNow – City Weather Dashboard</title>
 </head>
 
 <body>
@@ -16,7 +16,7 @@
       </a>
 
       <form class="search-form" role="search">
-        <label class="visuall-hidden" for="city-input"></label>
+        <label class="visuall-hidden" for="city-input">Search for a city</label>
         <button class="search-button" type="submit">Search</button>
         <input id="city-input" class="search-input" type="search" placeholder="Search for a city...">
 
@@ -44,10 +44,10 @@
       </article>
       <aside class="range-card" aria-label="Today's temperature range">
         <p class="range-label">High</p>
-        <p class="range-value" id="current-high">27°C</p>
+        <p class="range-value" id="current-high"></p>
         <div class="range-bar" aria-hidden="true"></div>
         <p class="range-label">Low</p>
-        <p class="range-value" id="current-low">14°C</p>
+        <p class="range-value" id="current-low"></p>
       </aside>
     </div>
   </header>
@@ -100,6 +100,7 @@
       </ul>
     </section>
   </main>
+  <script src="script.js" defer></script>
 </body>
 
 </html>
