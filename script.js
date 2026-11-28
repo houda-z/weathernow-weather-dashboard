@@ -46,5 +46,27 @@ function renderCurrent(data) {
   document.querySelector("#current-high").textContent = `${data.high}°C`;
   document.querySelector("#current-low").textContent = `${data.low}°C`;
 }
+function renderForecast(days) {
+  const list = document.querySelector("#forecast-list");
 
+  list.innerHTML = days
+    .map((day) => {
+      const dayName = new Date(day.date).toLocaleDateString("en-IN", {
+        weekday: "short",
+        timeZone: "UTC",
+      });
+
+      return `
+        <li class="forecast-card">
+          <span class="forecast-day">${dayName}</span>
+          <span class="forecast-icon" role="img" aria-label="${day.condition}">${getWeatherEmoji(day.condition)}</span>
+          <span class="forecast-max">${day.max}°</span>
+          <span class="forecast-min">${day.min}°</span>
+        </li>
+      `;
+    })
+    .join("");
+}
+
+renderForecast(sampleWeather.daily);
 renderCurrent(sampleWeather.current);
