@@ -15,12 +15,14 @@
         <span class="logo-text"> Weather<span class="logo-accent">Now</span></span>
       </a>
 
-      <form class="search-form" role="search">
-        <label class="visuall-hidden" for="city-input">Search for a city</label>
-        <button class="search-button" type="submit">Search</button>
-        <input id="city-input" class="search-input" type="search" placeholder="Search for a city...">
-
-      </form>
+      <div class="search-area">
+        <form class="search-form" role="search">
+          <label class="visually-hidden" for="city-input">Search for a city</label>
+          <button class="search-button" type="submit">Search</button>
+          <input id="city-input" class="search-input" type="search" placeholder="Search for a city...">
+        </form>
+        <p class="search-message" id="search-message" role="status"></p>
+      </div>
     </div>
     <div class="hero-content">
       <article class="current-weather">
@@ -41,6 +43,7 @@
             <dd id="current-humidity"></dd>
           </div>
         </dl>
+        <button class="unit-toggle" id="unit-toggle" type="button">Switch to °F</button>
       </article>
       <aside class="range-card" aria-label="Today's temperature range">
         <p class="range-label">High</p>

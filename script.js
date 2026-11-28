@@ -32,9 +32,19 @@ function capitalize(text) {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
+let unit = "C";
+
+function toFahrenheit(c) {
+  return (c * 9) / 5 + 32;
+}
+
+function formatTemp(celsius) {
+  const value = unit === "C" ? celsius : toFahrenheit(celsius);
+  return `${Math.round(value)}°${unit}`;
+}
 function renderCurrent(data) {
   document.querySelector("#current-city").textContent = data.city;
-  document.querySelector("#current-temp").textContent = `${data.temperature}°C`;
+  document.querySelector("#current-temp").textContent = formatTemp(data.temperature);
 
   const emoji = document.querySelector("#current-emoji");
   emoji.textContent = getWeatherEmoji(data.condition);
@@ -43,8 +53,8 @@ function renderCurrent(data) {
   document.querySelector("#current-condition").textContent = capitalize(data.condition);
   document.querySelector("#current-wind").textContent = `${data.wind} km/h`;
   document.querySelector("#current-humidity").textContent = `${data.humidity}%`;
-  document.querySelector("#current-high").textContent = `${data.high}°C`;
-  document.querySelector("#current-low").textContent = `${data.low}°C`;
+  document.querySelector("#current-high").textContent = formatTemp(data.high);
+  document.querySelector("#current-low").textContent = formatTemp(data.low);
 }
 function renderForecast(days) {
   const list = document.querySelector("#forecast-list");
@@ -60,13 +70,25 @@ function renderForecast(days) {
         <li class="forecast-card">
           <span class="forecast-day">${dayName}</span>
           <span class="forecast-icon" role="img" aria-label="${day.condition}">${getWeatherEmoji(day.condition)}</span>
-          <span class="forecast-max">${day.max}°</span>
-          <span class="forecast-min">${day.min}°</span>
+          <span class="forecast-max">${formatTemp(day.max)}</span>
+          <span class="forecast-min">${formatTemp(day.min)}</span>
         </li>
       `;
     })
     .join("");
 }
 
-renderForecast(sampleWeather.daily);
-renderCurrent(sampleWeather.current);
+function render() {
+  renderCurrent(sampleWeather.current);
+  renderForecast(sampleWeather.daily);
+}
+
+const unitToggle = document.querySelector("#unit-toggle");
+
+unitToggle.addEventListener("click", () => {
+  unit = unit === "C" ? "F" : "C";
+  unitToggle.textContent = unit === "C" ? "Switch to °F" : "Switch to °C";
+  render();
+});
+
+render();
