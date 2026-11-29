@@ -10,6 +10,43 @@ const sampleWeather = {
     { date: "2026-12-01", code: 1, max: 27, min: 15 },
   ],
 };
+
+let currentWeather = sampleWeather;
+let currentPlace = null;
+const STORAGE_KEY = "weathernow.savedCities";
+
+function loadSavedCities() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return [];
+
+    const data = JSON.parse(raw);
+    if (!Array.isArray(data)) return [];
+
+    return data.filter(
+      (city) =>
+        city &&
+        typeof city.name === "string" &&
+        typeof city.latitude === "number" &&
+        typeof city.longitude === "number"
+    );
+  } catch (error) {
+    console.error(error);
+    return [];
+  }
+}
+
+function persistSavedCities() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(savedCities));
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+let savedCities = loadSavedCities();
+let unit = "C";
+
 const GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search";
 const FORECAST_URL = "https://api.open-meteo.com/v1/forecast";
 
@@ -49,6 +86,7 @@ async function getWeather(lat, lon) {
 
   return response.json();
 }
+
 function getWeatherInfo(code) {
   if (code === 0) return { label: "Clear sky", emoji: "☀️" };
   if (code === 1) return { label: "Mainly clear", emoji: "🌤️" };
@@ -62,10 +100,6 @@ function getWeatherInfo(code) {
   if (code >= 85 && code <= 86) return { label: "Snow showers", emoji: "🌨️" };
   if (code >= 95) return { label: "Thunderstorm", emoji: "⛈️" };
   return { label: "Unknown", emoji: "🌡️" };
-}
-
-function getWeatherEmoji(code) {
-  return getWeatherInfo(code).emoji;
 }
 
 function convertWeather(place, weather) {
@@ -88,12 +122,6 @@ function convertWeather(place, weather) {
   };
 }
 
-function capitalize(text) {
-  return text.charAt(0).toUpperCase() + text.slice(1);
-}
-
-let unit = "C";
-
 function toFahrenheit(c) {
   return (c * 9) / 5 + 32;
 }
@@ -102,6 +130,7 @@ function formatTemp(celsius) {
   const value = unit === "C" ? celsius : toFahrenheit(celsius);
   return `${Math.round(value)}°${unit}`;
 }
+
 function renderCurrent(data) {
   const info = getWeatherInfo(data.code);
 
@@ -118,6 +147,7 @@ function renderCurrent(data) {
   document.querySelector("#current-high").textContent = formatTemp(data.high);
   document.querySelector("#current-low").textContent = formatTemp(data.low);
 }
+
 function renderForecast(days) {
   const list = document.querySelector("#forecast-list");
 
@@ -131,7 +161,7 @@ function renderForecast(days) {
       return `
         <li class="forecast-card">
           <span class="forecast-day">${dayName}</span>
-          <span class="forecast-icon" role="img" aria-label="${info.label}">${info.emoji}</span>          
+          <span class="forecast-icon" role="img" aria-label="${info.label}">${info.emoji}</span>
           <span class="forecast-max">${formatTemp(day.max)}</span>
           <span class="forecast-min">${formatTemp(day.min)}</span>
         </li>
@@ -140,24 +170,50 @@ function renderForecast(days) {
     .join("");
 }
 
-let currentWeather = sampleWeather;
-
 function render() {
   renderCurrent(currentWeather.current);
   renderForecast(currentWeather.daily);
 }
+
+function renderSaved() {
+  const list = document.querySelector("#saved-list");
+  list.replaceChildren();
+
+  savedCities.forEach((city, index) => {
+    const item = document.createElement("li");
+    item.className = "chip";
+
+    const loadButton = document.createElement("button");
+    loadButton.type = "button";
+    loadButton.className = "chip-city";
+    loadButton.textContent = city.name;
+    loadButton.addEventListener("click", () => loadSavedCity(city));
+
+    const removeButton = document.createElement("button");
+    removeButton.type = "button";
+    removeButton.className = "chip-remove";
+    removeButton.textContent = "×";
+    removeButton.setAttribute("aria-label", `Remove ${city.name}`);
+    removeButton.addEventListener("click", () => removeCity(index));
+
+    item.append(loadButton, removeButton);
+    list.append(item);
+  });
+}
+
 const unitToggle = document.querySelector("#unit-toggle");
-
-unitToggle.addEventListener("click", () => {
-  unit = unit === "C" ? "F" : "C";
-  unitToggle.textContent = unit === "C" ? "Switch to °F" : "Switch to °C";
-  render();
-});
-
 const searchForm = document.querySelector(".search-form");
 const cityInput = document.querySelector("#city-input");
 const searchButton = document.querySelector(".search-button");
 const searchMessage = document.querySelector("#search-message");
+
+async function showWeatherFor(place) {
+  const weather = await getWeather(place.latitude, place.longitude);
+  currentPlace = place;
+  currentWeather = convertWeather(place, weather);
+  render();
+  searchMessage.textContent = "";
+}
 
 async function searchCity(city) {
   searchMessage.textContent = "Loading...";
@@ -171,11 +227,7 @@ async function searchCity(city) {
       return;
     }
 
-    const weather = await getWeather(place.latitude, place.longitude);
-    currentWeather = convertWeather(place, weather);
-    render();
-
-    searchMessage.textContent = "";
+    await showWeatherFor(place);
     cityInput.value = "";
   } catch (error) {
     console.error(error);
@@ -184,6 +236,57 @@ async function searchCity(city) {
     searchButton.disabled = false;
   }
 }
+
+async function loadSavedCity(place) {
+  searchMessage.textContent = "Loading...";
+  searchButton.disabled = true;
+
+  try {
+    await showWeatherFor(place);
+  } catch (error) {
+    console.error(error);
+    searchMessage.textContent = "Network error. Please check your connection and try again.";
+  } finally {
+    searchButton.disabled = false;
+  }
+}
+
+function isSameCity(a, b) {
+  return a.latitude === b.latitude && a.longitude === b.longitude;
+}
+
+function saveCurrentCity() {
+  if (!currentPlace) {
+    searchMessage.textContent = "Search for a city first, then save it.";
+    return;
+  }
+
+  if (savedCities.some((city) => isSameCity(city, currentPlace))) {
+    searchMessage.textContent = `${currentPlace.name} is already saved.`;
+    return;
+  }
+
+  savedCities.push({
+    name: currentPlace.name,
+    latitude: currentPlace.latitude,
+    longitude: currentPlace.longitude,
+  });
+  searchMessage.textContent = "";
+  persistSavedCities();
+  renderSaved();
+}
+
+function removeCity(index) {
+  savedCities.splice(index, 1);
+  persistSavedCities();
+  renderSaved();
+}
+
+unitToggle.addEventListener("click", () => {
+  unit = unit === "C" ? "F" : "C";
+  unitToggle.textContent = unit === "C" ? "Switch to °F" : "Switch to °C";
+  render();
+});
 
 searchForm.addEventListener("submit", (event) => {
   event.preventDefault();
@@ -199,4 +302,7 @@ searchForm.addEventListener("submit", (event) => {
   searchCity(city);
 });
 
+document.querySelector("#save-city").addEventListener("click", saveCurrentCity);
+
+renderSaved();
 render();

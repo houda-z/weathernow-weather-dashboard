@@ -297,3 +297,50 @@ body {
   opacity: 0.6;
   cursor: not-allowed;
 }
+
+.save-city {
+  margin: var(--space-2) 0;
+  padding: var(--space-1) var(--space-3);
+  background: var(--glass-bg);
+  color: var(--color-white);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-pill);
+  font: inherit;
+  cursor: pointer;
+}
+
+.saved {
+  position: relative;
+  z-index: 1;
+}
+
+.saved-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-pill);
+}
+
+.chip button {
+  padding: var(--space-1) var(--space-3);
+  background: transparent;
+  color: var(--color-white);
+  border: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.chip-remove {
+  padding-left: var(--space-2);
+  border-left: 1px solid var(--glass-border);
+}
