@@ -18,7 +18,46 @@ const sampleWeather = {
     { date: "2026-12-01", condition: "sunny", max: 27, min: 15 },
   ],
 };
+// ---------- API ----------
+const GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search";
+const FORECAST_URL = "https://api.open-meteo.com/v1/forecast";
 
+async function getCoordinates(city) {
+  const response = await fetch(
+    `${GEOCODING_URL}?name=${encodeURIComponent(city)}&count=1`
+  );
+
+  if (!response.ok) {
+    throw new Error("Geocoding request failed");
+  }
+
+  const data = await response.json();
+
+  if (!data.results || data.results.length === 0) {
+    return null;
+  }
+
+  const { name, latitude, longitude, country } = data.results[0];
+  return { name, latitude, longitude, country };
+}
+
+async function getWeather(lat, lon) {
+  const params = new URLSearchParams({
+    latitude: lat,
+    longitude: lon,
+    current: "temperature_2m,weather_code,wind_speed_10m,relative_humidity_2m",
+    daily: "weather_code,temperature_2m_max,temperature_2m_min",
+    timezone: "auto",
+  });
+
+  const response = await fetch(`${FORECAST_URL}?${params}`);
+
+  if (!response.ok) {
+    throw new Error("Weather request failed");
+  }
+
+  return response.json();
+}
 function getWeatherEmoji(condition) {
   const emojis = {
     sunny: "☀️",
@@ -90,5 +129,13 @@ unitToggle.addEventListener("click", () => {
   unitToggle.textContent = unit === "C" ? "Switch to °F" : "Switch to °C";
   render();
 });
+async function testApi() {
+  const place = await getCoordinates("Marrakesh");
+  console.log(place);
 
+  const weather = await getWeather(place.latitude, place.longitude);
+  console.log(weather);
+}
+
+testApi();
 render();
