@@ -1,24 +1,15 @@
 const sampleWeather = {
-  current: {
-    city: "Marrakech",
-    temperature: 24,
-    condition: "sunny",
-    wind: 12,
-    humidity: 35,
-    high: 27,
-    low: 14,
-  },
+  current: { city: "Marrakech", temperature: 24, code: 0, wind: 12, humidity: 35, high: 27, low: 14 },
   daily: [
-    { date: "2026-11-25", condition: "sunny", max: 26, min: 14 },
-    { date: "2026-11-26", condition: "cloudy", max: 25, min: 13 },
-    { date: "2026-11-27", condition: "rain", max: 21, min: 12 },
-    { date: "2026-11-28", condition: "sunny", max: 27, min: 15 },
-    { date: "2026-11-29", condition: "cloudy", max: 24, min: 13 },
-    { date: "2026-11-30", condition: "sunny", max: 28, min: 16 },
-    { date: "2026-12-01", condition: "sunny", max: 27, min: 15 },
+    { date: "2026-11-25", code: 0, max: 26, min: 14 },
+    { date: "2026-11-26", code: 3, max: 25, min: 13 },
+    { date: "2026-11-27", code: 61, max: 21, min: 12 },
+    { date: "2026-11-28", code: 0, max: 27, min: 15 },
+    { date: "2026-11-29", code: 2, max: 24, min: 13 },
+    { date: "2026-11-30", code: 0, max: 28, min: 16 },
+    { date: "2026-12-01", code: 1, max: 27, min: 15 },
   ],
 };
-// ---------- API ----------
 const GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search";
 const FORECAST_URL = "https://api.open-meteo.com/v1/forecast";
 
@@ -58,13 +49,43 @@ async function getWeather(lat, lon) {
 
   return response.json();
 }
-function getWeatherEmoji(condition) {
-  const emojis = {
-    sunny: "☀️",
-    cloudy: "☁️",
-    rain: "🌧️",
+function getWeatherInfo(code) {
+  if (code === 0) return { label: "Clear sky", emoji: "☀️" };
+  if (code === 1) return { label: "Mainly clear", emoji: "🌤️" };
+  if (code === 2) return { label: "Partly cloudy", emoji: "⛅" };
+  if (code === 3) return { label: "Overcast", emoji: "☁️" };
+  if (code === 45 || code === 48) return { label: "Fog", emoji: "🌫️" };
+  if (code >= 51 && code <= 57) return { label: "Drizzle", emoji: "🌦️" };
+  if (code >= 61 && code <= 67) return { label: "Rain", emoji: "🌧️" };
+  if (code >= 71 && code <= 77) return { label: "Snow", emoji: "❄️" };
+  if (code >= 80 && code <= 82) return { label: "Rain showers", emoji: "🌧️" };
+  if (code >= 85 && code <= 86) return { label: "Snow showers", emoji: "🌨️" };
+  if (code >= 95) return { label: "Thunderstorm", emoji: "⛈️" };
+  return { label: "Unknown", emoji: "🌡️" };
+}
+
+function getWeatherEmoji(code) {
+  return getWeatherInfo(code).emoji;
+}
+
+function convertWeather(place, weather) {
+  return {
+    current: {
+      city: place.name,
+      temperature: weather.current.temperature_2m,
+      code: weather.current.weather_code,
+      wind: weather.current.wind_speed_10m,
+      humidity: weather.current.relative_humidity_2m,
+      high: weather.daily.temperature_2m_max[0],
+      low: weather.daily.temperature_2m_min[0],
+    },
+    daily: weather.daily.time.map((date, i) => ({
+      date,
+      code: weather.daily.weather_code[i],
+      max: weather.daily.temperature_2m_max[i],
+      min: weather.daily.temperature_2m_min[i],
+    })),
   };
-  return emojis[condition] || "🌡️";
 }
 
 function capitalize(text) {
@@ -82,14 +103,16 @@ function formatTemp(celsius) {
   return `${Math.round(value)}°${unit}`;
 }
 function renderCurrent(data) {
+  const info = getWeatherInfo(data.code);
+
   document.querySelector("#current-city").textContent = data.city;
   document.querySelector("#current-temp").textContent = formatTemp(data.temperature);
 
   const emoji = document.querySelector("#current-emoji");
-  emoji.textContent = getWeatherEmoji(data.condition);
-  emoji.setAttribute("aria-label", data.condition);
+  emoji.textContent = info.emoji;
+  emoji.setAttribute("aria-label", info.label);
 
-  document.querySelector("#current-condition").textContent = capitalize(data.condition);
+  document.querySelector("#current-condition").textContent = info.label;
   document.querySelector("#current-wind").textContent = `${data.wind} km/h`;
   document.querySelector("#current-humidity").textContent = `${data.humidity}%`;
   document.querySelector("#current-high").textContent = formatTemp(data.high);
@@ -100,15 +123,15 @@ function renderForecast(days) {
 
   list.innerHTML = days
     .map((day) => {
+      const info = getWeatherInfo(day.code);
       const dayName = new Date(day.date).toLocaleDateString("en-IN", {
         weekday: "short",
         timeZone: "UTC",
       });
-
       return `
         <li class="forecast-card">
           <span class="forecast-day">${dayName}</span>
-          <span class="forecast-icon" role="img" aria-label="${day.condition}">${getWeatherEmoji(day.condition)}</span>
+          <span class="forecast-icon" role="img" aria-label="${info.label}">${info.emoji}</span>          
           <span class="forecast-max">${formatTemp(day.max)}</span>
           <span class="forecast-min">${formatTemp(day.min)}</span>
         </li>
@@ -117,11 +140,12 @@ function renderForecast(days) {
     .join("");
 }
 
-function render() {
-  renderCurrent(sampleWeather.current);
-  renderForecast(sampleWeather.daily);
-}
+let currentWeather = sampleWeather;
 
+function render() {
+  renderCurrent(currentWeather.current);
+  renderForecast(currentWeather.daily);
+}
 const unitToggle = document.querySelector("#unit-toggle");
 
 unitToggle.addEventListener("click", () => {
@@ -131,11 +155,10 @@ unitToggle.addEventListener("click", () => {
 });
 async function testApi() {
   const place = await getCoordinates("Marrakesh");
-  console.log(place);
-
   const weather = await getWeather(place.latitude, place.longitude);
-  console.log(weather);
+  currentWeather = convertWeather(place, weather);
+  render();
 }
 
-testApi();
 render();
+testApi();
