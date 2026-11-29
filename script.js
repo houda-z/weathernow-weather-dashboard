@@ -153,12 +153,50 @@ unitToggle.addEventListener("click", () => {
   unitToggle.textContent = unit === "C" ? "Switch to °F" : "Switch to °C";
   render();
 });
-async function testApi() {
-  const place = await getCoordinates("Marrakesh");
-  const weather = await getWeather(place.latitude, place.longitude);
-  currentWeather = convertWeather(place, weather);
-  render();
+
+const searchForm = document.querySelector(".search-form");
+const cityInput = document.querySelector("#city-input");
+const searchButton = document.querySelector(".search-button");
+const searchMessage = document.querySelector("#search-message");
+
+async function searchCity(city) {
+  searchMessage.textContent = "Loading...";
+  searchButton.disabled = true;
+
+  try {
+    const place = await getCoordinates(city);
+
+    if (!place) {
+      searchMessage.textContent = "City not found. Check the spelling and try again.";
+      return;
+    }
+
+    const weather = await getWeather(place.latitude, place.longitude);
+    currentWeather = convertWeather(place, weather);
+    render();
+
+    searchMessage.textContent = "";
+    cityInput.value = "";
+  } catch (error) {
+    console.error(error);
+    searchMessage.textContent = "Network error. Please check your connection and try again.";
+  } finally {
+    searchButton.disabled = false;
+  }
 }
 
+searchForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+
+  const city = cityInput.value.trim();
+
+  if (city === "") {
+    searchMessage.textContent = "Please enter a city name.";
+    cityInput.focus();
+    return;
+  }
+
+  searchCity(city);
+});
+
 render();
-testApi();
