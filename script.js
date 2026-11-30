@@ -11,9 +11,12 @@ const sampleWeather = {
   ],
 };
 
-let currentWeather = sampleWeather;
-let currentPlace = null;
 const STORAGE_KEY = "weathernow.savedCities";
+const UNIT_KEY = "weathernow.unit";
+const LAST_PLACE_KEY = "weathernow.lastPlace";
+
+const GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search";
+const FORECAST_URL = "https://api.open-meteo.com/v1/forecast";
 
 function loadSavedCities() {
   try {
@@ -44,11 +47,61 @@ function persistSavedCities() {
   }
 }
 
-let savedCities = loadSavedCities();
-let unit = "C";
+function loadUnit() {
+  try {
+    return localStorage.getItem(UNIT_KEY) === "F" ? "F" : "C";
+  } catch (error) {
+    console.error(error);
+    return "C";
+  }
+}
 
-const GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search";
-const FORECAST_URL = "https://api.open-meteo.com/v1/forecast";
+function saveUnit() {
+  try {
+    localStorage.setItem(UNIT_KEY, unit);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+function loadLastPlace() {
+  try {
+    const raw = localStorage.getItem(LAST_PLACE_KEY);
+    if (!raw) return null;
+
+    const place = JSON.parse(raw);
+    const isValid =
+      place &&
+      typeof place.name === "string" &&
+      typeof place.latitude === "number" &&
+      typeof place.longitude === "number";
+
+    return isValid ? place : null;
+  } catch (error) {
+    console.error(error);
+    return null;
+  }
+}
+
+function saveLastPlace(place) {
+  try {
+    localStorage.setItem(
+      LAST_PLACE_KEY,
+      JSON.stringify({
+        name: place.name,
+        latitude: place.latitude,
+        longitude: place.longitude,
+      })
+    );
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+let currentWeather = sampleWeather;
+let currentPlace = null;
+let savedCities = loadSavedCities();
+let unit = loadUnit();
 
 async function getCoordinates(city) {
   const response = await fetch(
@@ -212,6 +265,7 @@ async function showWeatherFor(place) {
   currentPlace = place;
   currentWeather = convertWeather(place, weather);
   render();
+  saveLastPlace(place);
   searchMessage.textContent = "";
 }
 
@@ -285,6 +339,7 @@ function removeCity(index) {
 unitToggle.addEventListener("click", () => {
   unit = unit === "C" ? "F" : "C";
   unitToggle.textContent = unit === "C" ? "Switch to °F" : "Switch to °C";
+  saveUnit();
   render();
 });
 
@@ -304,5 +359,11 @@ searchForm.addEventListener("submit", (event) => {
 
 document.querySelector("#save-city").addEventListener("click", saveCurrentCity);
 
+unitToggle.textContent = unit === "C" ? "Switch to °F" : "Switch to °C";
 renderSaved();
 render();
+
+const lastPlace = loadLastPlace();
+if (lastPlace) {
+  loadSavedCity(lastPlace);
+}
