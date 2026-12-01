@@ -1,59 +1,9 @@
 # WeatherNow – City Weather Dashboard
 
-A weather dashboard built with plain HTML, CSS and JavaScript.
-Week 1: static layout. Week 2: rendering from JavaScript data.
-Week 3: live weather from the Open-Meteo API.
+A responsive weather dashboard built with plain HTML, CSS and JavaScript,
+using the free Open-Meteo API.
 
-## Description
-
-WeatherNow lets you search a city and see its current weather and a
-7-day forecast. The app first shows sample data, then loads live data
-from the free Open-Meteo API when you search (no API key needed).
-
-## Technologies
-
-- HTML5 (semantic elements)
-- CSS3 (Flexbox, CSS custom properties)
-- Vanilla JavaScript (DOM, template literals, events)
-- Fetch API with async/await
-- Open-Meteo Geocoding and Forecast APIs
-
-## Features
-
-- City search with empty-input validation
-- Two chained API calls: city name to coordinates, then coordinates to weather
-- Current weather and 7-day forecast rendered from the API response
-- Weather codes mapped to emojis and readable labels
-- Loading message, "City not found" message and network error message
-- Search button disabled while a request is running
-- Celsius / Fahrenheit toggle that works with live data
-- Colours and spacing managed with CSS variables
-
-## How it works
-
-1. `getCoordinates(city)` calls the Open-Meteo geocoding API.
-2. `getWeather(lat, lon)` calls the forecast API.
-3. `convertWeather()` maps the API response to the same data shape used
-   by the render functions.
-4. `renderCurrent()` and `renderForecast()` build the page.
-
-Temperatures are stored in Celsius and converted only for display.
-
-## Known limitation
-
-The geocoding API does not recognise every spelling of a city.
-For example, "Marrakesh" works but "Marrakech" returns no result, so the
-app shows "City not found".
-
-## Run locally
-
-1. Clone the repository:
-   `git clone https://github.com/houda-z/weathernow-weather-dashboard.git`
-2. Open the folder.
-3. Open `index.html` in your browser.
-
-No installation or build step is needed. An internet connection is
-required for live weather.
+**Live demo:** https://houda-z.github.io/weathernow-weather-dashboard/
 
 ## Screenshots
 
@@ -67,10 +17,58 @@ required for live weather.
 ![Week 2 - top of the page](assets/screenshot-week-02-01.png)
 ![Week 2 - forecast](assets/screenshot-week-02-02.png)
 
-### Week 3: live weather from Open-Meteo
+## Demo videos
 
-[Watch the Week 3 demo video](assets/video-demo-week-03.mp4)
+- [Week 3: live weather from Open-Meteo](assets/video-demo-week-03.mp4)
+- [Week 4: saved cities, responsive layout and deployment](assets/video-demo-week-04.mp4)
 
-## Next steps
+## Features
 
+- Search any city and see its current weather and a 7-day forecast
+- Live data from the Open-Meteo Geocoding and Forecast APIs (no API key)
+- Loading, "city not found" and network error messages
+- Celsius / Fahrenheit toggle
+- Save favourite cities as chips, load them in one click, remove them,
+  and no duplicates
+- Saved cities, last searched city and chosen unit are remembered
+  with localStorage
+- Responsive layout (tested at 375px) with visible keyboard focus styles
+- Colours and spacing managed with CSS variables
+
+## Technologies
+
+- HTML5 (semantic elements)
+- CSS3 (Flexbox, custom properties, media queries)
+- Vanilla JavaScript (fetch, async/await, DOM, localStorage)
+- Open-Meteo API
+- GitHub Pages
+
+## How it works
+
+1. `getCoordinates(city)` turns a city name into coordinates.
+2. `getWeather(lat, lon)` fetches the forecast.
+3. `convertWeather()` maps the API response to the app's data shape.
+4. `renderCurrent()`, `renderForecast()` and `renderSaved()` build the page.
+
+Temperatures are stored in Celsius and converted only for display.
+
+## Known limitation
+
+The geocoding API does not recognise every spelling.
+For example, "Marrakesh" works but "Marrakech" returns "City not found".
+
+## Run locally
+
+1. Clone the repository:
+   `git clone https://github.com/houda-z/weathernow-weather-dashboard.git`
+2. Open `index.html` in your browser.
+
+No installation or build step is needed. An internet connection is
+required for live weather.
+
+## Project history
+
+- Week 1: static layout with HTML and CSS
+- Week 2: rendering from JavaScript data and unit toggle
+- Week 3: live weather from Open-Meteo
 - Week 4: saved cities, responsive polish and deployment
